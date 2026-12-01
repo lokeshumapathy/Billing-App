@@ -121,3 +121,9 @@
   font-weight: 600;
 }
 .sidebar-logout:hover { background: rgba(255,255,255,0.1); }
+.sidebar-password-link {
+  color: rgba(255,255,255,0.75);
+  font-size: 12px;
+  text-decoration: underline;
+}
+.sidebar-password-link:hover { color: white; }

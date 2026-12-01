@@ -9,9 +9,17 @@ import MySales from './pages/MySales'
 import Products from './pages/Products'
 import Customers from './pages/Customers'
 import Settings from './pages/Settings'
+import ChangePassword from './pages/ChangePassword'
 
-// Must be logged in
+// Must be logged in — and must have replaced the factory-default password
 function RequireLogin({ children }) {
+  const { isLoggedIn, mustChangePassword } = useAuth()
+  if (!isLoggedIn) return <Navigate to="/login" replace />
+  if (mustChangePassword) return <Navigate to="/change-password" replace />
+  return children
+}
+
+function RequireLoginOnly({ children }) {
   const { isLoggedIn } = useAuth()
   return isLoggedIn ? children : <Navigate to="/login" replace />
 }
@@ -28,6 +36,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/change-password" element={<RequireLoginOnly><ChangePassword /></RequireLoginOnly>} />
           <Route path="/" element={<RequireLogin><Layout /></RequireLogin>}>
             <Route index element={<RequireAdmin><Dashboard /></RequireAdmin>} />
             <Route path="billing" element={<Billing />} />

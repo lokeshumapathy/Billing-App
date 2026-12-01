@@ -16,7 +16,8 @@ client.interceptors.request.use(config => {
   return config
 })
 
-// If the token expired / is invalid, send the user back to the login screen
+// If the token expired / is invalid, send the user back to the login screen.
+// If the server says the password must be changed first, send them to that screen.
 client.interceptors.response.use(
   r => r,
   err => {
@@ -24,6 +25,9 @@ client.interceptors.response.use(
     if (err?.response?.status === 401 && !isLoginCall) {
       localStorage.removeItem(STORAGE_KEY)
       window.location.href = '/login'
+    } else if (err?.response?.status === 403 && err?.response?.data === 'PasswordChangeRequired'
+      && !window.location.pathname.endsWith('/change-password')) {
+      window.location.href = '/change-password'
     }
     return Promise.reject(err)
   }
@@ -68,12 +72,15 @@ export const api = {
 
   // Auth & users
   login: (username, password) => client.post('/auth/login', { username, password }).then(r => r.data),
+  changeOwnPassword: (currentPassword, newPassword) =>
+    client.post('/auth/change-password', { currentPassword, newPassword }).then(r => r.data),
   getUsers: () => client.get('/auth/users').then(r => r.data),
   createUser: (data) => client.post('/auth/users', data).then(r => r.data),
   changeUserPassword: (id, newPassword) => client.put(`/auth/users/${id}/password`, { newPassword }),
   deactivateUser: (id) => client.delete(`/auth/users/${id}`),
 
   // Backup (downloaded as a blob so the login token is sent along)
+  getBackupStatus: () => client.get('/backup/status').then(r => r.data),
   downloadBackup: async () => {
     const res = await client.get('/backup/download', { responseType: 'blob' })
     const disposition = res.headers['content-disposition'] || ''
