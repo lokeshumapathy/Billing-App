@@ -60,6 +60,9 @@ export default function Layout() {
               <span>{user?.role}</span>
             </div>
           )}
+          {!collapsed && (
+            <NavLink to="/change-password" className="sidebar-password-link">Change my password</NavLink>
+          )}
           <button className="sidebar-logout" onClick={handleLogout} title="Sign out">
             {collapsed ? '⏻' : 'Sign out'}
           </button>

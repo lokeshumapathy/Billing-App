@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import api, { CustomerType } from '../api/client'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Toast from '../components/Toast'
+import { useAuth } from '../auth/AuthContext'
 
 function money(n) {
   return '₹' + Number(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -247,6 +248,7 @@ export default function Customers() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
   const [search, setSearch] = useState('')
+  const { isAdmin } = useAuth()
   const [filter, setFilter] = useState('all') // all | credit | owing
   const [modal, setModal] = useState(null)    // { kind: 'new'|'edit'|'payment'|'ledger', customer? }
   const [toRemove, setToRemove] = useState(null)
@@ -364,8 +366,8 @@ export default function Customers() {
                           <button className="btn btn-primary" onClick={() => setModal({ kind: 'payment', customer: c })}>Payment</button>
                         )}
                         <button className="btn btn-secondary" onClick={() => setModal({ kind: 'ledger', customer: c })}>Statement</button>
-                        <button className="btn btn-secondary" onClick={() => setModal({ kind: 'edit', customer: c })}>Edit</button>
-                        <button className="btn btn-danger" onClick={() => setToRemove(c)}>Remove</button>
+                        {isAdmin && <button className="btn btn-secondary" onClick={() => setModal({ kind: 'edit', customer: c })}>Edit</button>}
+                        {isAdmin && <button className="btn btn-danger" onClick={() => setToRemove(c)}>Remove</button>}
                       </div>
                     </td>
                   </tr>

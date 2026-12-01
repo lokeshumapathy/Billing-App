@@ -18,16 +18,26 @@ export function AuthProvider({ children }) {
     return result
   }
 
+  // Change your own password; the server returns a fresh login (without the "must change" flag)
+  async function changePassword(currentPassword, newPassword) {
+    const result = await api.changeOwnPassword(currentPassword, newPassword)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(result))
+    setAuth(result)
+    return result
+  }
+
   function logout() {
     localStorage.removeItem(STORAGE_KEY)
     setAuth(null)
   }
 
   const value = {
-    user: auth,                       // { token, id, username, fullName, role } or null
+    user: auth,                       // { token, id, username, fullName, role, mustChangePassword } or null
     isAdmin: auth?.role === 'Admin',
     isLoggedIn: !!auth?.token,
+    mustChangePassword: !!auth?.mustChangePassword,
     login,
+    changePassword,
     logout,
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
