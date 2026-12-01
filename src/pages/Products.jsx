@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import api, { UnitType } from '../api/client'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Toast from '../components/Toast'
+import { useAuth } from '../auth/AuthContext'
 
 function money(n) {
   return '₹' + Number(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -178,6 +179,7 @@ function ProductModal({ product, onClose, onSaved }) {
 }
 
 export default function Products() {
+  const { isAdmin } = useAuth()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
@@ -220,7 +222,7 @@ export default function Products() {
     <div>
       <div className="page-header">
         <h1>Products</h1>
-        <button className="btn btn-primary" onClick={() => setModal('new')}>+ Add product</button>
+        {isAdmin && <button className="btn btn-primary" onClick={() => setModal('new')}>+ Add product</button>}
       </div>
 
       <div className="page-toolbar">
@@ -241,7 +243,9 @@ export default function Products() {
           <p style={{ color: 'var(--color-text-muted)' }}>Loading...</p>
         ) : products.length === 0 ? (
           <p style={{ color: 'var(--color-text-muted)' }}>
-            {search ? 'No products match your search.' : 'No products yet. Click "Add product" to create your first one.'}
+            {search ? 'No products match your search.'
+              : isAdmin ? 'No products yet. Click "Add product" to create your first one.'
+              : 'No products yet. Ask the admin to add them.'}
           </p>
         ) : (
           <table>
@@ -252,7 +256,7 @@ export default function Products() {
                 <th className="num">Wholesale</th>
                 <th className="num">Retail</th>
                 <th className="num">Stock</th>
-                <th></th>
+                {isAdmin && <th></th>}
               </tr>
             </thead>
             <tbody>
@@ -269,12 +273,14 @@ export default function Products() {
                     <td className={'num' + (out ? ' amount-bad' : '')}>
                       {stockText(p)}{out && <div style={{ fontSize: 11 }}>{p.stockQty < 0 ? 'Oversold' : 'Out of stock'}</div>}
                     </td>
-                    <td>
-                      <div className="row-actions">
-                        <button className="btn btn-secondary" onClick={() => setModal(p)}>Edit</button>
-                        <button className="btn btn-danger" onClick={() => setToRemove(p)}>Remove</button>
-                      </div>
-                    </td>
+                    {isAdmin && (
+                      <td>
+                        <div className="row-actions">
+                          <button className="btn btn-secondary" onClick={() => setModal(p)}>Edit</button>
+                          <button className="btn btn-danger" onClick={() => setToRemove(p)}>Remove</button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 )
               })}

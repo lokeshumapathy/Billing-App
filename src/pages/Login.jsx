@@ -3,14 +3,14 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
 export default function Login() {
-  const { login, isLoggedIn, isAdmin } = useAuth()
+  const { login, isLoggedIn, isAdmin, mustChangePassword } = useAuth()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
-  if (isLoggedIn) return <Navigate to={isAdmin ? '/' : '/billing'} replace />
+  if (isLoggedIn) return <Navigate to={mustChangePassword ? '/change-password' : isAdmin ? '/' : '/billing'} replace />
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -18,7 +18,8 @@ export default function Login() {
     setBusy(true)
     try {
       const result = await login(username.trim(), password)
-      navigate(result.role === 'Admin' ? '/' : '/billing', { replace: true })
+      if (result.mustChangePassword) navigate('/change-password', { replace: true })
+      else navigate(result.role === 'Admin' ? '/' : '/billing', { replace: true })
     } catch (err) {
       if (err?.response?.status === 401) setError('Wrong username or password.')
       else setError('Could not reach the billing service. Make sure the backend app is running.')
